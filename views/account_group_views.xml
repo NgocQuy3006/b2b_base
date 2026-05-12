@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Account Group Customize -->
+    <record id="view_account_group_form" model="ir.ui.view">
+        <field name="name">account.group.form</field>
+        <field name="model">account.group</field>
+        <field name="inherit_id" ref="account.view_account_group_form" />
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="code" />
+            </field>
+            <field name="name" position="after">
+                <field name="parent_id" />
+            </field>
+            <xpath expr="//group" position="after">
+                <notebook>
+                    <page id="links" string="Accounts">
+                        <group id="links">
+                            <field name="linked_account_ids" nolabel="1" readonly="1" options="{'no_create': True}">
+                                <list string="Accounts">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_group_list_view" model="ir.ui.view">
+        <field name="name">account.group.list</field>
+        <field name="model">account.group</field>
+        <field name="inherit_id" ref="account.view_account_group_tree" />
+        <field name="arch" type="xml">
+            <field name="code_prefix_end" position="after">
+                <field name="code" />
+            </field>
+        </field>
+    </record>
+
+    <record id="action_account_group_list" model="ir.actions.act_window">
+        <field name="name">Account Groups</field>
+        <field name="res_model">account.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="account.view_account_group_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new account group
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_account_group" action="action_account_group_list"
+        parent="account.account_account_menu" sequence="50" groups="base.group_no_one" />
+
+    <!-- Account Tag Customize -->
+    <record id="account_tag_view_form" model="ir.ui.view">
+        <field name="name">tag_add_accounts_taxes</field>
+        <field name="model">account.account.tag</field>
+        <field name="inherit_id" ref="account.account_tag_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="after">
+                <group>
+                    <group id="aplicability">
+                        <field name="applicability" widget="selection" />
+                    </group>
+                </group>
+                <group>
+                    <group id="links">
+                        <label for="account_ids" invisible="applicability != 'accounts'" />
+                        <field name="account_ids" widget="many2many_tags" nolabel="1"
+                            invisible="applicability != 'accounts'"
+                            options="{'no_create': True}" />
+                        <label for="tax_ids" invisible="applicability != 'taxes'" />
+                        <field name="tax_ids" widget="many2many_tags" nolabel="1"
+                            invisible="applicability != 'taxes'"
+                            options="{'no_create': True}" />
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_tag_action" model="ir.actions.act_window">
+        <field name="name">Account Tags</field>
+        <field name="res_model">account.account.tag</field>
+        <field name="search_view_id" ref="account.account_tag_view_search" />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new tag
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="account_tag_menu" action="account_tag_action"
+        parent="account.account_account_menu" sequence="40" groups="base.group_no_one" />
+
+    <!-- Account Tax Group Customize -->
+    <record id="view_account_tax_group_form" model="ir.ui.view">
+        <field name="name">account.tax.group.form</field>
+        <field name="model">account.tax.group</field>
+        <field name="arch" type="xml">
+            <form string="Account Tax Group">
+                <group>
+                    <group id="name">
+                        <field name="name" />
+                        <field name="sequence" />
+                    </group>
+                </group>
+                <!-- <group>
+                    <group id="account">
+                        <field name="property_tax_payable_account_id" context="{'show_display': 1}"
+                            options="{'no_create': True,'always_reload': True}" />
+                        <field name="property_tax_receivable_account_id"
+                            context="{'show_display': 1}"
+                            options="{'no_create': True,'always_reload': True}" />
+                        <field name="property_advance_tax_payment_account_id"
+                            context="{'show_display': 1}"
+                            options="{'no_create': True,'always_reload': True}" />
+                    </group>
+                </group> -->
+                <group>
+                    <group id="links">
+                        <label for="tax_ids" />
+                        <field name="tax_ids" widget="one2many_list"
+                            colspan="4" nolabel="1" mode="list"
+                            options="{'no_create': True}" />
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_tax_group_search" model="ir.ui.view">
+        <field name="name">account.tax.group.search</field>
+        <field name="model">account.tax.group</field>
+        <field name="arch" type="xml">
+            <search string="Account Tax Groups">
+                <field name="name"
+                    filter_domain="['|', ('sequence', '=like', str(self) + '%'), ('name', 'ilike', self)]"
+                    string="Account Tax Group" />
+            </search>
+        </field>
+    </record>
+
+    <record id="view_account_tax_group_list" model="ir.ui.view">
+        <field name="name">account.tax.group.list</field>
+        <field name="model">account.tax.group</field>
+        <field name="arch" type="xml">
+            <list name="account_tax_group" string="Account Tax Group">
+                <field name="sequence" />
+                <field name="name" />
+                <!-- <field name="property_tax_payable_account_id" />
+                <field name="property_tax_receivable_account_id" />
+                <field name="property_advance_tax_payment_account_id" /> -->
+            </list>
+        </field>
+    </record>
+
+    <record id="action_account_tax_group_tree" model="ir.actions.act_window">
+        <field name="name">Account Tax Groups</field>
+        <field name="res_model">account.tax.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_account_tax_group_list" />
+        <field name="search_view_id" ref="view_account_tax_group_search" />
+    </record>
+
+    <menuitem id="account_tax_group_menu" action="action_account_tax_group_tree" sequence="51"
+        parent="account.account_account_menu" groups="base.group_no_one" />
+
+    <!--
+        The following menuitems and elements in views are hidden by the group_account_readonly.
+        Now that we want to show them, we set the correct group on them (example: group_account_manager)
+    -->
+    <record id="account.menu_finance_entries" model="ir.ui.menu">
+        <field name="group_ids"
+            eval="[(3, ref('account.group_account_user')), (4, ref('account.group_account_manager'))]" />
+    </record>
+
+    <record id="account.menu_finance_configuration" model="ir.ui.menu">
+        <field name="group_ids"
+            eval="[(3, ref('account.group_account_manager')), (4, ref('account.group_account_user'))]" />
+    </record>
+
+    <record id="account.menu_finance_reports" model="ir.ui.menu">
+        <field name="group_ids"
+            eval="[(3, ref('account.group_account_manager')), (4, ref('account.group_account_user'))]" />
+    </record>
+
+    <record id="res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='general']" position="attributes">
+                <attribute name="groups">account.group_account_manager</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting_disabled']" position="attributes">
+                <attribute name="string">Accounting</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting']" position="attributes">
+                <attribute name="string">Accounting</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_form_view" model="ir.ui.view">
+        <field name="name">product.template.form.inherit</field>
+        <field name="model">product.template</field>
+        <field name="priority">5</field>
+        <field name="inherit_id" ref="account.product_template_form_view" />
+        <field name="arch" type="xml">
+            <page name="invoicing" position="attributes">
+                <attribute name="groups">account.group_account_invoice</attribute>
+            </page>
+        </field>
+    </record>
+
+</odoo>

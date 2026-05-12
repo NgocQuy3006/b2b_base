@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--    Category View   -->
+        <record id="partner_category_list_view" model="ir.ui.view">
+            <field name="name">partner.categ.base.list</field>
+            <field name="model">res.partner.category</field>
+            <field name="inherit_id" ref="base.view_partner_category_list" />
+            <field name="arch" type="xml">
+                <field name="name" position="before">
+                    <field name="code" required="1" />
+                </field>
+                <field name="name" position="after">
+                    <field name="color" />
+                </field>
+            </field>
+        </record>
+
+        <record id="partner_category_form_view" model="ir.ui.view">
+            <field name="name">partner.categ.base.form</field>
+            <field name="model">res.partner.category</field>
+            <field name="inherit_id" ref="base.view_partner_category_form" />
+            <field name="arch" type="xml">
+                <field name="active" position="after">
+                    <field name="code" required="1" />
+                </field>
+            </field>
+        </record>
+
+        <!--    Partner View   -->
+        <record id="partner_base_search_view" model="ir.ui.view">
+            <field name="name">res.partner.base.search</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="nickname" filter_domain="[('nickname','ilike',self)]" />
+                </xpath>
+            </field>
+        </record>
+
+        <record id="partner_base_list_view" model="ir.ui.view">
+            <field name="name">res.partner.base.list</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree" />
+            <field name="arch" type="xml">
+                <field name="phone" position="replace" />
+                <field name="email" position="replace" />
+                <field name="company_id" position="replace" />
+                <xpath expr="//field[@name='complete_name']" position="replace">
+                    <field name="ref" string="Reference" />
+                    <field name="name" />
+                    <field name="nickname" optional="show" />
+                    <field name="street" string="Address" />
+                </xpath>
+                <field name="vat" position="after">
+                    <field name="phone" optional="hide" />
+                    <field name="email" optional="hide" />
+                    <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                </field>
+            </field>
+        </record>
+
+        <record id="partner_base_kanban_view" model="ir.ui.view">
+            <field name="name">res.partner.base.kanban</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.res_partner_kanban_view" />
+            <field name="arch" type="xml">
+
+                <!-- Chèn field nickname sau display_name trong field list -->
+                <field name="complete_name" position="after">
+                    <field name="nickname" />
+                </field>
+
+                <!-- Thêm nickname hiển thị ngay sau tên -->
+                <xpath expr="//field[@name='complete_name']" position="after">
+                    <span t-if="record.nickname.value" class="text-muted small"> (<field
+                            name="nickname" />) </span>
+                </xpath>
+
+            </field>
+        </record>
+
+
+        <record id="partner_base_form_view" model="ir.ui.view">
+            <field name="name">res.partner.base.form</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form" />
+            <field name="priority" eval="4" />
+            <field name="arch" type="xml">
+                <field name="ref" position="replace" />
+                <field name="type" position="after">
+                    <field name="nickname" placeholder="Nickname (Apelido in pt_BR)" />
+                    <field name="ref"
+                        required="is_company == False and parent_id != False" />
+                    <newline />
+                    <field name="group_sequence_set" options="{'no_create': True}"
+                        invisible="ref not in [False, '']"
+                        required="type == 'contact' and (ref == False or ref == '')" />
+                </field>
+                <xpath expr="//page[@name='sales_purchases']//field[@name='user_id']"
+                    position="replace">
+                    <!-- <field name="team_id" options="{'no_create': True}" /> -->
+                    <field name="user_id" options="{'no_create': True}" />
+                </xpath>
+            </field>
+        </record>
+
+        <!--    Customize extension partner account form view  -->
+        <record id="partner_base_acc_property_form" model="ir.ui.view">
+            <field name="name">res.partner.base.acc.property.form</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="account.view_partner_property_form" />
+            <field name="arch" type="xml">
+                <field name="property_account_receivable_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="property_account_payable_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <record id="partner_base_property_form_view" model="ir.ui.view">
+            <field name="name">res.partner.base.property.form.inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="product.view_partner_property_form" />
+            <field name="arch" type="xml">
+                <field name="property_product_pricelist" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <record id="partner_base_stock_form_view" model="ir.ui.view">
+            <field name="name">res.partner.base.stock.property.form</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="stock.view_partner_stock_form" />
+            <field name="arch" type="xml">
+                <field name="property_stock_customer" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+                <field name="property_stock_supplier" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <!--    Partner Bank View   -->
+        <record id="partner_bank_form_view" model="ir.ui.view">
+            <field name="name">res.partner.bank.form</field>
+            <field name="model">res.partner.bank</field>
+            <field name="inherit_id" ref="base.view_partner_bank_form" />
+            <field name="arch" type="xml">
+                <field name="bank_id" position="after">
+                    <field name="branch_name" required="1" />
+                </field>
+                <field name="partner_id" position="after">
+                    <field name="branch_address" />
+                </field>
+            </field>
+        </record>
+
+        <record id="partner_bank_tree_view" model="ir.ui.view">
+            <field name="name">res.partner.bank.tree</field>
+            <field name="model">res.partner.bank</field>
+            <field name="inherit_id" ref="base.view_partner_bank_tree" />
+            <field name="arch" type="xml">
+                <field name="bank_name" position="after">
+                    <field name="branch_name" required="1" />
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

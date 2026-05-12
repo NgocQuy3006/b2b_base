@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="product_template_base_search_view" model="ir.ui.view">
+            <field name="name">product.template.base.search</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_search_view" />
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="short_name" filter_domain="[('short_name','ilike',self)]" />
+                </field>
+                <xpath expr="//group" position="after">
+                    <searchpanel>
+                        <field name="categ_id" icon="fa-filter" limit="0" />
+                    </searchpanel>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_product_template_base_list" model="ir.ui.view">
+            <field name="name">product.template.base.list</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_tree_view" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="uom_id" position="replace" />
+                <field name="default_code" position="after">
+                    <field name="short_name" optional="show" />
+                </field>
+                <field name="name" position="after">
+                    <field name="uom_id" readonly="1" optional="show" groups="uom.group_uom" />
+                </field>
+            </field>
+        </record>
+
+        <record id="view_product_template_base_kanban" model="ir.ui.view">
+            <field name="name">product.template.base.kanban</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_kanban_view" />
+            <field name="active" eval="False" />
+            <field name="arch" type="xml">
+                <!-- thêm field short_name vào model -->
+                <field name="currency_id" position="before">
+                    <field name="short_name" />
+                </field>
+
+                <!-- chèn short_name hiển thị sau tên sản phẩm -->
+                <xpath expr="//field[@name='name']" position="after">
+                    <span t-if="record.short_name.value" class="text-muted small"> (<field
+                            name="short_name" />) </span>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_product_template_base_form" model="ir.ui.view">
+            <field name="name">product.template.form.base.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_form_view" />
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='options']" position="before">
+                    <label for="short_name" class="oe_edit_only" string="Shortcut" />
+                    <h4>
+                        <field name="short_name" placeholder="Shortcut" />
+                    </h4>
+                </xpath>
+                <field name="categ_id" position="replace">
+                    <field name="categ_id" string="Product Category" options="{'no_create': True}"
+                        domain="[('type', '=', 'normal')]" />
+                </field>
+                <field name="uom_id" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+                <!-- <field name="uom_po_id" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </field> -->
+            </field>
+        </record>
+
+        <record id="view_product_template_base_only_form" model="ir.ui.view">
+            <field name="name">product.template.only.form.base.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view" />
+            <field name="arch" type="xml">
+                <field name='barcode' position="after">
+                    <field name="use_group_seq" invisible='1' />
+                    <field name="use_categ_seq" invisible='1' />
+                    <field name="use_conversion" invisible='1' />
+                </field>
+                <!--   Add Page "Inter-Conversions"   -->
+                <xpath expr="//page[@name='variants']" position="before">
+                    <page name="inter_conversion" string="Inter-Conversions"
+                        invisible="use_conversion == False">
+                        <group>
+                            <span class="oe_grey">
+                                <strong>e.g: 1*(Unit of Measure) = Conversion*(Primary UoM)</strong>
+                            </span>
+                        </group>
+                        <field name="product_uom_ids" widget="one2many">
+                            <list string="Inter-Conversions" editable="bottom">
+                                <field name="name" readonly="id != False" />
+                                <field name="uom_id" string="Unit of Measure" groups="uom.group_uom"
+                                    options="{'no_create': True}" />
+                                <field name="factor" />
+                                <field name="primary_uom_id" string="Primary UoM" optional="show" />
+                                <field name="weight" optional="hide" />
+                                <field name="volume" optional="hide" />
+                                <field name="active" optional="show" />
+                                <field name="is_system" invisible="1" />
+                            </list>
+                        </field>
+                        <p class="oe_grey oe_edit_only">
+                            <strong>Warning</strong>: adding or deleting uom conversion will delete
+                            transactions and lead to the loss of their possible customizations. </p>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <!--       Customize product Variance form View        -->
+        <record id="product_normal_form_view" model="ir.ui.view">
+            <field name="name">product.product.form.inherit</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view" />
+            <field name="priority" eval="16" />
+            <field name="arch" type="xml">
+                <field name="barcode" position="after">
+                    <field name="uom_ids" invisible="1" />
+                    <field name="product_uom_id" groups="uom.group_uom"
+                        options="{'no_create': True}"
+                        invisible="barcode == False" />
+                </field>
+                <field name="uom_id" position="attributes">
+                    <attribute name="invisible">product_uom_id != False</attribute>
+                </field>
+                <field name="uom_id" position="after">
+                    <label for="uom_conversion"
+                        invisible="product_uom_id == False" />
+                    <div class="o_row" invisible="product_uom_id == False">
+                        <field name="uom_conversion" />
+                        <field name="uom_id" groups="uom.group_uom" options="{'no_create': True}" />
+                    </div>
+                </field>
+            </field>
+        </record>
+
+        <!--    Customize extension product account form view  -->
+        <record id="product_template_account_form_view" model="ir.ui.view">
+            <field name="name">product.template.account.form.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="account.product_template_form_view" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="property_account_income_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="taxes_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="property_account_expense_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="supplier_taxes_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <!-- <record id="product_template_purchase_form_view" model="ir.ui.view">
+            <field name="name">product.template.purchase.form.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="purchase_stock.product_template_form_view" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="property_account_creditor_price_difference" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+            </field>
+        </record> -->
+
+        <record id="product_template_stock_form_view" model="ir.ui.view">
+            <field name="name">product.template.stock.form.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="stock.view_template_property_form" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="property_stock_production" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+                <field name="property_stock_inventory" position="attributes">
+                    <attribute name="options">{'no_create': True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <!--    Customize extension product supplierinfo view  -->
+        <record id="product_supplierinfo_tree_view_inherit" model="ir.ui.view">
+            <field name="name">product.supplierinfo.tree.view.inherit</field>
+            <field name="model">product.supplierinfo</field>
+            <field name="inherit_id" ref="product.product_supplierinfo_tree_view" />
+            <field name="arch" type="xml">
+                <field name="product_tmpl_id" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </field>
+                <field name="currency_id" position="attributes">
+                    <attribute name="optional">show</attribute>
+                </field>
+                <field name="company_id" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </field>
+                <!-- <field name="product_uom" position="attributes">
+                    <attribute name="optional">show</attribute>
+                </field> -->
+            </field>
+        </record>
+    </data>
+</odoo>

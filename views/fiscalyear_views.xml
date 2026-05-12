@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--===================================-->
+        <!--        Define Periods View        -->
+        <!--===================================-->
+        <record id="view_account_period_form" model="ir.ui.view">
+            <field name="name">account.period.form</field>
+            <field name="model">account.period</field>
+            <field name="arch" type="xml">
+                <form string="Period">
+                    <header>
+                        <button name="%(action_period_open)d" string="Set to Open" type="action" icon="fa-list" invisible="state == 'open' and stock_state == 'draft' and cost_state == 'draft'" />
+                        <button name="%(action_period_close)d" invisible="state != 'open'" string="Close Period" type="action" icon="fa-pencil" />
+                        <field name="state" widget="statusbar" statusbar_visible="open,done" />
+                    </header>
+                    <sheet>
+                        <field name="start_datetime" invisible="1" />
+                        <field name="end_datetime" invisible="1" />
+                        <group>
+                            <group name="group_1">
+                                <field name="name" />
+                                <field name="date_start" />
+                                <field name="sequence" />
+                                <field name="stock_state" widget="statusbar" statusbar_visible="draft,done" />
+                                <field name="stock_date" />
+                                <field name="company_id" widget="selection" groups="base.group_multi_company" />
+                            </group>
+                            <group name="group_2">
+                                <field name="code" />
+                                <field name="date_stop" />
+                                <field name="fiscalyear_id" widget="selection" />
+                                <field name="cost_state" widget="statusbar" statusbar_visible="draft,done" />
+                                <field name="cost_date" />
+                            </group>
+                        </group>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers" />
+                        <field name="activity_ids" widget="mail_activity" />
+                        <field name="message_ids" widget="mail_thread" />
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_account_period_list" model="ir.ui.view">
+            <field name="name">account.period.list</field>
+            <field name="model">account.period</field>
+            <field name="arch" type="xml">
+                <list create="0" duplicate="0" decoration-info="state=='draft'" decoration-success="state=='open'" string="Period">
+                    <field name="sequence" widget="handle" />
+                    <field name="name" />
+                    <field name="code" />
+                    <field name="date_start" />
+                    <field name="date_stop" />
+                    <field name="stock_state" widget="badge" />
+                    <field name="stock_date" optional="hide" />
+                    <field name="cost_state" widget="badge" />
+                    <field name="cost_date" optional="hide" />
+                    <field name="date_close" optional="hide" />
+                    <field name="company_id" groups="base.group_multi_company" />
+                    <field name="state" widget="badge" />
+                </list>
+            </field>
+        </record>
+
+        <record id="view_account_period_search" model="ir.ui.view">
+            <field name="name">account.period.search</field>
+            <field name="model">account.period</field>
+            <field name="arch" type="xml">
+                <search string="Search Period">
+                    <field name="name" />
+                    <field name="code" />
+                    <field name="fiscalyear_id" />
+                    <separator />
+                    <filter string="To Close" name="draft" domain="[('state','=','draft')]" />
+                </search>
+            </field>
+        </record>
+
+        <!--  .  .  .  .  .  Action  .  .  .  .  .  -->
+        <record id="action_account_period_form" model="ir.actions.act_window">
+            <field name="name">Account Period</field>
+            <field name="res_model">account.period</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No data of account period.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_account_period" parent="stock.menu_stock_config_settings" action="action_account_period_form" sequence="0" groups="base.group_system" />
+        <!--===================================-->
+        <!--      Define Fiscal Year View      -->
+        <!--===================================-->
+        <record id="view_account_fiscalyear_form" model="ir.ui.view">
+            <field name="name">account.fiscalyear.form</field>
+            <field name="model">account.fiscalyear</field>
+            <field name="arch" type="xml">
+                <form string="Fiscalyear">
+                    <header>
+                        <button name="create_period" string="Create Periods" type="object" class="btn-primary" invisible="is_periods_create == True" />
+                        <button name="action_re_open" invisible="state == 'done'" string="Re-open Fiscal Year" type="object" />
+                        <button name="action_close" string="Close Fiscal Year" type="object" class="oe_highlight" invisible="state != 'draft' or is_periods_create == False" />
+                        <field name="state" widget="statusbar" statusbar_visible="draft,done" />
+                    </header>
+                    <sheet>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+                            <field name="is_periods_create" invisible="1" />
+                            <field name="start_datetime" invisible="1" />
+                            <field name="end_datetime" invisible="1" />
+                        </group>
+                        <group>
+                            <group>
+                                <field name="name" />
+                                <field name="date_start" />
+                            </group>
+                            <group>
+                                <field name="code" />
+                                <field name="date_stop" />
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Periods">
+                                <field name="period_ids" options="{'reload_on_button': True}" context="{'default_company_id': company_id}">
+                                    <list editable="bottom" decoration-info="state=='draft'" decoration-success="state=='open'">
+                                        <field name="sequence" widget="handle" />
+                                        <field name="name" />
+                                        <field name="code" />
+                                        <field name="date_start" />
+                                        <field name="date_stop" />
+                                        <field name="stock_state" widget="badge" />
+                                        <field name="stock_date" optional="hide" />
+                                        <field name="cost_state" widget="badge" />
+                                        <field name="cost_date" optional="hide" />
+                                        <field name="date_close" optional="hide" />
+                                        <field name="company_id" groups="base.group_multi_company" />
+                                        <field name="state" widget="badge" />
+                                        <button name="%(action_period_open)d" title="Set to Open" width="0.1" type="action" icon="fa-list" role="img" invisible="state == 'open' and stock_state == 'draft' and cost_state == 'draft'" />
+                                        <button name="%(action_period_close)d" invisible="state != 'open'" title="Close Period" role="img" width="0.1" type="action" icon="fa-pencil" />
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Quarter of Year" groups="base.group_system">
+                                <field name="quarter_ids">
+                                    <list string="Quarter of Year">
+                                        <field name="sequence" widget="handle" />
+                                        <field name="name" />
+                                        <field name="date_start" />
+                                        <field name="date_stop" />
+                                        <field name="start_datetime" invisible="1" />
+                                        <field name="end_datetime" invisible="1" />
+                                    </list>
+                                </field>
+
+                                <field name="half_year_ids">
+                                    <list string="Half of Year">
+                                        <field name="sequence" widget="handle" />
+                                        <field name="name" />
+                                        <field name="date_start" />
+                                        <field name="date_stop" />
+                                        <field name="start_datetime" invisible="1" />
+                                        <field name="end_datetime" invisible="1" />
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter />
+                    <!-- <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers" />
+                        <field name="activity_ids" widget="mail_activity" />
+                        <field name="message_ids" widget="mail_thread" />
+                    </div> -->
+                </form>
+            </field>
+        </record>
+
+        <record id="view_account_fiscalyear_list" model="ir.ui.view">
+            <field name="name">account.fiscalyear.list</field>
+            <field name="model">account.fiscalyear</field>
+            <field name="arch" type="xml">
+                <list decoration-info="state=='draft'" string="Fiscalyear">
+                    <field name="code" />
+                    <field name="name" />
+                    <field name="date_start" />
+                    <field name="date_stop" />
+                    <field name="company_id" groups="base.group_multi_company" />
+                    <field name="state" widget="badge" />
+                </list>
+            </field>
+        </record>
+
+        <record id="view_account_fiscalyear_search" model="ir.ui.view">
+            <field name="name">account.fiscalyear.search</field>
+            <field name="model">account.fiscalyear</field>
+            <field name="arch" type="xml">
+                <search string="Search Fiscalyear">
+                    <field name="code" />
+                    <field name="name" />
+                    <field name="state" />
+                    <separator />
+                    <filter name="draft" string="Open" domain="[('state','=','draft')]" />
+                    <filter name="done" string="Closed" domain="[('state','=','done')]" />
+                    <separator />
+                    <group name="group_by">
+                        <filter name="state" string="Status" domain="[]" context="{'group_by': 'state'}" />
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!--  .  .  .  .  .  Action  .  .  .  .  .  -->
+
+        <record id="action_account_fiscalyear_form" model="ir.actions.act_window">
+            <field name="name">Fiscal Years</field>
+            <field name="res_model">account.fiscalyear</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Click here to create a new fiscal year.
+                </p>
+                <p>
+                    Define your company's financial year according to your needs.
+                    A financial year is a period at the end of which a company's accounts are made
+                    up (usually 12 months).
+                    The financial year is usually referred to by the date in which it ends.
+                    For example, if a company's financial year ends November 30, 2019, then
+                    everything between December 1, 2018 and November 30, 2019 would be referred to
+                    as FY 2019.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_account_fiscalyear" name="Fiscal Years" parent="stock.menu_stock_config_settings" action="action_account_fiscalyear_form" sequence="0" groups="base.group_system" />
+    </data>
+</odoo>

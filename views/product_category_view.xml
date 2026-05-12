@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="product_category_base_search_view" model="ir.ui.view">
+            <field name="name">product.category.base.search</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_search_view" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='parent_id']" position="after">
+                    <field name="code" />
+                </xpath>
+            </field>
+        </record>
+
+        <record id="product_category_base_tree_view" model="ir.ui.view">
+            <field name="name">product.category.list</field>
+            <field name="model">product.category</field>
+            <field name="priority">1</field>
+            <field name="inherit_id" ref="product.product_category_list_view" />
+            <field name="arch" type="xml">
+                <field name="display_name" position="replace">
+                    <field name="code" />
+                    <field name="complete_name" />
+                    <field name="product_type" />
+                    <field name="level" optional="show" />
+                    <field name="valuation" optional="hide" />
+                    <field name="removal_strategy_id" optional="show" />
+                    <field name="type" />
+                </field>
+            </field>
+        </record>
+
+        <record id="product_category_base_form_view" model="ir.ui.view">
+            <field name="name">product.category.base.form</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="product.product_category_form_view" />
+            <field name="priority" eval="128" />
+            <field name="arch" type="xml">
+                <field name="parent_id" position="replace">
+                    <field name="show_categ_seq" invisible="1" />
+                    <group>
+                        <field name="parent_id" />
+                        <field name="code" required="1" />
+                    </group>
+                    <group>
+                        <field name="type" required="1" />
+                        <field name="product_type" required="1" />
+                    </group>
+                </field>
+                <group name="first" position="after">
+                    <group name="product_sequence" string="Category Sequence"
+                        invisible="show_categ_seq == False or type == 'view'">
+                        <group>
+                            <field name="prefix" required="show_categ_seq == True"
+                                readonly="sequence_id != False" />
+                            <field name="padding"
+                                required="show_categ_seq == True" readonly="sequence_id != False" />
+                            <group>
+                                <label for="sequence_id" />
+                                <div name="sequence">
+                                    <field name="sequence_id" string="Sequence Ref."
+                                        class="oe_inline"
+                                        options="{'no_create': True}" />
+                                    <button name="generate_sequence" string="Gen Sequence"
+                                        type="object"
+                                        icon="fa-arrow-right" class="oe_inline oe_link"
+                                        invisible="sequence_id != False" />
+                                </div>
+                            </group>
+                        </group>
+                    </group>
+                </group>
+            </field>
+        </record>
+
+        <!--    Customize account extension view  -->
+        <record id="category_account_property_form_view" model="ir.ui.view">
+            <field name="name">category.account.property.form.inherit</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="account.view_category_property_form" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="property_account_income_categ_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="property_account_expense_categ_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+            </field>
+        </record>
+
+        <record id="category_stock_property_form_view" model="ir.ui.view">
+            <field name="name">category.stock.property.form.inherit</field>
+            <field name="model">product.category</field>
+            <field name="inherit_id" ref="stock_account.view_category_property_form" />
+            <field name="priority" eval="32" />
+            <field name="arch" type="xml">
+                <field name="property_stock_valuation_account_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="account_stock_variation_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+                <field name="property_price_difference_account_id" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{'no_create': True,"always_reload": True}</attribute>
+                </field>
+            </field>
+        </record>
+
+    </data>
+</odoo>

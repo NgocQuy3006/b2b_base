@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--==========================================-->
+        <!--        Define UoM Conversion View        -->
+        <!--==========================================-->
+        <record id="uom_conversion_form_view" model="ir.ui.view">
+            <field name="name">uom.conversion.form.view</field>
+            <field name="model">uom.conversion</field>
+            <field name="arch" type="xml">
+                <form string="UoM Inter-Conversion">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box" />
+                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger"
+                            invisible="active == True" />
+                        <field name="active" invisible="1" />
+                        <field name="id" invisible="1" />
+
+                        <group>
+                            <group name="conversion">
+                                <field name="name" />
+                                <field name="uom_id" groups="uom.group_uom"
+                                    options="{'no_create': True}" />
+                                <field name="weight" />
+                            </group>
+                            <group name="product">
+                                <field name="product_tmpl_id" string="Product"
+                                    invisible="context.get('visible_product_tmpl_id', True)" />
+                                <label for="factor" />
+                                <div class="o_row">
+                                    <field name="factor" />
+                                    <field name="primary_uom_id" groups="uom.group_uom" readonly="1" />
+                                </div>
+                                <field name="volume" />
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="uom_conversion_search_view" model="ir.ui.view">
+            <field name="name">uom.conversion.search.view</field>
+            <field name="model">uom.conversion</field>
+            <field name="arch" type="xml">
+                <search string="Inter-Conversion">
+                    <field name="name" />
+                    <field name="product_tmpl_id" />
+                    <field name="uom_id" />
+                    <filter string="Active" name="active" domain="[('active', '=', True)]" />
+                    <filter string="Archived" name="archived" domain="[('active', '=', False)]" />
+                    <separator />
+                    <group name="group_by">
+                        <filter string="Product" name="groupby_product" domain="[]"
+                            context="{'group_by': 'product_tmpl_id'}" />
+                        <filter string="Uom" name="groupby_uom" domain="[]"
+                            context="{'group_by': 'uom_id'}" />
+                    </group>
+                </search>
+            </field>
+        </record>
+        <record id="uom_conversion_tree_view" model="ir.ui.view">
+            <field name="name">uom.conversion.tree.view</field>
+            <field name="model">uom.conversion</field>
+            <field name="arch" type="xml">
+                <list string="UoM Inter-Conversion" multi_edit="1">
+                    <field name="name" readonly="id != False" />
+                    <field name="product_tmpl_id" string="Product" readonly="1"
+                        invisible="context.get('visible_product_tmpl_id', True)" />
+                    <field name="uom_id" groups="uom.group_uom" options="{'no_create': True}" />
+                    <field name="factor" />
+                    <field name="primary_uom_id" readonly="1" />
+                    <field name="weight" optional="hide" />
+                    <field name="volume" optional="hide" />
+                    <field name="active" optional="hide" />
+                    <field name="is_system" invisible="1" />
+                </list>
+            </field>
+        </record>
+
+        <!--===================================================-->
+        <!--       Customize uom tree / form View        -->
+        <record id="product_uom_form_view_inherit" model="ir.ui.view">
+            <field name="name">uom.uom.form.inherit</field>
+            <field name="model">uom.uom</field>
+            <field name="inherit_id" ref="uom.product_uom_form_view" />
+            <field name="arch" type="xml">
+                <field name="relative_uom_id" position="after">
+                    <field name="rounding" />
+                    <field name="precision" string="Decimal Places" />
+                </field>
+            </field>
+        </record>
+
+        <record id="product_uom_tree_view_inherit" model="ir.ui.view">
+            <field name="name">uom.uom.tree.inherit</field>
+            <field name="model">uom.uom</field>
+            <field name="inherit_id" ref="uom.product_uom_tree_view" />
+            <field name="arch" type="xml">
+                <field name="relative_uom_id" position="after">
+                    <field name="rounding" />
+                    <field name="precision" />
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

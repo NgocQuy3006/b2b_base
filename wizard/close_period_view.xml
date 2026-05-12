@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--  .  .  .  .  .  Wizard  .  .  .  .  .  -->
+        <record id="view_account_period_close" model="ir.ui.view">
+            <field name="name">account.period.close.form</field>
+            <field name="model">account.period.close</field>
+            <field name="arch" type="xml">
+                <form string="Close Period">
+                    <group string="Are you sure ?">
+                        <field name="sure" />
+                        <field name="method" invisible="sure != True" />
+                    </group>
+                    <group>
+                        <p>
+                            When period is closed, no more modification allowed for this period.
+                        </p>
+                    </group>
+                    <footer>
+                        <button name="closing" string="_Close Period" type="object"
+                            class="btn-primary" />
+                        <button string="Cancel" class="btn-default" special="cancel" />
+                    </footer>
+                </form>
+            </field>
+        </record>
+        <!--  .  .  .  .  .  Action  .  .  .  .  .  -->
+        <record id="action_period_close" model="ir.actions.act_window">
+            <field name="name">Close a Period</field>
+            <field name="res_model">account.period.close</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_id" ref="view_account_period_close" />
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_uom_conversion,uom.conversion,model_uom_conversion,base.group_system,1,1,1,1
+access_uom_conversion_user,uom.conversion.user,model_uom_conversion,base.group_user,1,0,0,0
+access_account_fiscalyear,account.fiscalyear,model_account_fiscalyear,base.group_system,1,1,1,1
+access_account_period,account.period,model_account_period,base.group_system,1,1,1,1
+access_account_fiscalyear_user,account.fiscalyear.user,model_account_fiscalyear,base.group_user,1,0,0,0
+access_account_period_user,account.period.user,model_account_period,base.group_user,1,0,0,0
+access_fiscalyear_quarter,fiscalyear.quarter,model_fiscalyear_quarter,base.group_system,1,1,1,1
+access_fiscalyear_half,fiscalyear.half,model_fiscalyear_half,base.group_system,1,1,1,1
+access_account_period_open,access.account.period.open,model_account_period_open,base.group_system,1,1,1,0
+access_account_period_close,access.account.period.close,model_account_period_close,base.group_system,1,1,1,0

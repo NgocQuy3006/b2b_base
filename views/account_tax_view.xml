@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="account_tax_tree_view" model="ir.ui.view">
+            <field name="name">account.tax.tree.view</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_tree" />
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="symbol" />
+                </field>
+            </field>
+        </record>
+
+        <!-- <record id="account_tax_search_view" model="ir.ui.view">
+            <field name="name">account.tax.search.view</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_account_tax_search" />
+            <field name="arch" type="xml">
+                <field name="name_searchable" position="attributes">
+                    <attribute name="filter_domain">['|', ('symbol','ilike',self),
+                        ('name','ilike',self), ('description','ilike',self)]</attribute>
+                </field>
+            </field>
+        </record> -->
+
+        <record id="account_tax_form_view" model="ir.ui.view">
+            <field name="name">account.tax.form.view</field>
+            <field name="model">account.tax</field>
+            <field name="inherit_id" ref="account.view_tax_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//group/group/div" position="after">
+                    <field name="symbol" required="1" placeholder="Symbol is 5%, 10% ..." />
+                </xpath>
+                <xpath expr="//field[@name='invoice_repartition_line_ids']" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{"always_reload": True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='refund_repartition_line_ids']" position="attributes">
+                    <attribute name="context">{'show_display': 1}</attribute>
+                    <attribute name="options">{"always_reload": True}</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

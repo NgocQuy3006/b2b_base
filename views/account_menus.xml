@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--    Change invoicing menu to Accounting     -->
+    <record model="ir.ui.menu" id="account.menu_finance">
+        <field name="name">Accounting</field>
+    </record>
+    <!-- Rename main menu accounting -->
+    <record id="account.menu_finance_receivables" model="ir.ui.menu">
+        <field name="name">Account Receivable</field>
+    </record>
+    <record id="account.menu_finance_payables" model="ir.ui.menu">
+        <field name="name">Account Payable</field>
+    </record>
+    <record id="account.menu_finance_entries" model="ir.ui.menu">
+        <field name="name">General Ledger</field>
+    </record>
+
+    <!--    Change settings invoicing menu to Accounting     -->
+    <!-- <record id="res_config_settings_view_form_base" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.base</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <div data-key="account" position="attributes">
+                    <attribute name="data-string">Accounting</attribute>
+                    <attribute name="string">Accounting</attribute>
+                </div>
+            </field>
+        </record> -->
+
+    <!-- Add Submenu Banks & Cash -->
+    <menuitem id="menu_finance_bank_and_cash" name="Bank and Cash"
+        parent="account.menu_finance_entries" sequence="15" />
+    <menuitem id="menu_finance_statement_bank" action="account.action_bank_statement_tree"
+        parent="menu_finance_bank_and_cash" sequence="10" />
+    <menuitem id="menu_finance_statement_cash" action="account.action_view_bank_statement_tree"
+        parent="menu_finance_bank_and_cash" sequence="20" />
+    <!-- Add Submenu Account Templates -->
+    <!--    <menuitem id="menu_finance_settings" sequence="50" name="Templates"
+    parent="account.menu_finance_configuration"/>-->
+    <!--        <menuitem id="menu_finance_account_template" action="account.action_account_template_form"
+    parent="menu_finance_settings" sequence="20"/>-->
+    <!--        <menuitem id="menu_finance_chart_template"
+    action="account.action_account_chart_template_form" parent="menu_finance_settings"
+    sequence="10"/>-->
+    <!-- Renaming this action because this default name is not the correct one -->
+    <!--        <record id="account.action_account_fiscal_position_template_form"
+    model="ir.actions.act_window">-->
+    <!--            <field name="name">Fiscal Position Templates</field>-->
+    <!--        </record>-->
+    <!--        <menuitem id="menu_finance_fiscal_position_template"
+    action="account.action_account_fiscal_position_template_form" parent="menu_finance_settings"
+    sequence="40"/>-->
+    <!--        <menuitem id="menu_finance_tax_template" action="account.action_account_tax_template_form"
+    parent="menu_finance_settings" sequence="30"/>-->
+    <!-- Add Submenu Account Fiscal Year -->
+    <!--    <menuitem id="menu_account_fiscal_year" parent="account.account_account_menu"
+    action="account.actions_account_fiscal_year" groups="account.group_fiscal_year"/>-->
+    <!-- Add Submenu Account Type -->
+    <!-- <menuitem id="account_type_menu" action="account.action_account_type_form" sequence="30"
+    parent="account.account_account_menu"/> -->
+    <!-- Add Submenu product category -->
+    <menuitem id="menu_product_product_categories" action="product.product_category_action_form"
+        parent="account.account_account_menu" sequence="3" />
+</odoo>

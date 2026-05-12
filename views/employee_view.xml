@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="employee_base_view_form" model="ir.ui.view">
+        <field name="name">employee.base.view.form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <data>
+                <field name="address_id" position="attributes">
+                    <attribute name="context">{'short_address_only': 1}</attribute>
+                </field>
+                <field name="address_id" position="before">
+                    <field name="code" placeholder="Employee's No. ..." />
+                    <newline />
+                    <field name="group_sequence_set" domain="[('model_type', '=', 'employee')]"
+                        options="{'no_create': True}"
+                        invisible="code not in [False, '', 'New']"
+                        required="code in [False, '', 'New']" />
+                </field>
+            </data>
+        </field>
+    </record>
+</odoo>

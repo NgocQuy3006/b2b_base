@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--  .  .  .  .  .  Wizard  .  .  .  .  .  -->
+        <record id="view_account_period_open" model="ir.ui.view">
+            <field name="name">account.period.open.form</field>
+            <field name="model">account.period.open</field>
+            <field name="arch" type="xml">
+                <form string="Close Period">
+                    <group string="Open for what ?">
+                        <field name="method"/>
+                    </group>
+                    <group>
+                        <p>
+                            When period is first open, all status of this period are open too.
+                        </p>
+                    </group>
+                    <footer>
+                        <button name="opening" string="_Open Period" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-default" special="cancel" />
+                    </footer>
+               </form>
+            </field>
+        </record>
+        <!--  .  .  .  .  .  Action  .  .  .  .  .  -->
+        <record id="action_period_open" model="ir.actions.act_window">
+            <field name="name">Open a Period</field>
+            <field name="res_model">account.period.open</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_id" ref="view_account_period_open"/>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>
